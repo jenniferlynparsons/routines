@@ -10,7 +10,7 @@ Routines is a small checklist app for the Mac. It shows your work routines in a 
 - Some items show only on some days of the week.
 - Habits reset each day.
 - Obligations stay on the list until you check them off.
-- A Top 5 card holds your priorities for the week.
+- A priorities card holds your goals for the week.
 
 Routines needs macOS 14 (Sonoma) or later.
 
@@ -72,12 +72,16 @@ macOS can ask if Routines can use your Documents folder. Click **Allow**. The ap
 - **Show your files in Finder:** press ⇧⌘E.
 - **Change the colors:** click the palette at the top right, or press ⌘,.
 
-### Top 5 This Week
+### Priorities This Week
 
-The Top 5 card is at the top of the window. Type up to five priorities for the week into it. The priorities stay on the card from Monday to Sunday.
+The priorities card is at the top of the window. It starts with one line. The priorities stay on the card from Monday to Sunday.
 
+- To add a priority, click **Add priority**.
+- To remove a priority, move the pointer over it. Then click the minus button at the right.
 - To mark a priority as done, click its circle.
 - To edit a finished priority, click its circle to uncheck it. Then edit the text.
+
+The card holds up to five priorities. To change this limit, open Settings (⌘,) and set **Weekly priorities** to a number from 1 to 10.
 
 ## How the app chooses what to show
 
@@ -104,7 +108,7 @@ Example:
 ```
 # Morning @ 8:00
 Check email
-Choose this week's Top 5 [Mon]
+Set this week's priorities [Mon]
 
 # Afternoon @ 12:00
 Submit timesheet [Fri, carry]
@@ -131,7 +135,7 @@ The app identifies an item by its section and its text. If you change the text, 
 The app keeps all of your data in `~/Documents/Routines/`:
 
 - `routines.txt` is your list of routines. You edit this file.
-- `state.json` holds your check marks, obligations, and Top 5. The app edits this file. Do not edit it.
+- `state.json` holds your check marks, obligations, and weekly priorities. The app edits this file. Do not edit it.
 
 To back up your data, copy this folder.
 

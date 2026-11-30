@@ -79,28 +79,44 @@ final class RoutineStore: ObservableObject {
 
     // MARK: Priorities
 
-    static let priorityCount = 5
+    /// The card always shows at least one line, even before anything is typed.
+    var prioritySlots: Int { max(1, state.priorities.count) }
 
     func priority(_ index: Int) -> Priority {
         index < state.priorities.count ? state.priorities[index] : .empty
     }
 
     func setPriorityText(_ index: Int, _ text: String) {
-        fillPrioritySlots()
+        fillPrioritySlots(upTo: index + 1)
         state.priorities[index].text = text
         if state.priorities[index].isBlank { state.priorities[index].done = false }
         saveState()
     }
 
     func togglePriority(_ index: Int) {
-        fillPrioritySlots()
+        fillPrioritySlots(upTo: index + 1)
         guard !state.priorities[index].isBlank else { return }
         state.priorities[index].done.toggle()
         saveState()
     }
 
-    private func fillPrioritySlots() {
-        while state.priorities.count < Self.priorityCount {
+    /// Adds an empty line, up to `limit` lines.
+    func addPriority(limit: Int) {
+        fillPrioritySlots(upTo: prioritySlots)
+        guard state.priorities.count < limit else { return }
+        state.priorities.append(.empty)
+        saveState()
+    }
+
+    /// Removes a line. Removing the last line clears it instead, so one line always shows.
+    func removePriority(_ index: Int) {
+        guard index < state.priorities.count else { return }
+        state.priorities.remove(at: index)
+        saveState()
+    }
+
+    private func fillPrioritySlots(upTo count: Int) {
+        while state.priorities.count < count {
             state.priorities.append(.empty)
         }
     }
@@ -166,7 +182,7 @@ final class RoutineStore: ObservableObject {
 
     // MARK: Demo data
 
-    /// A believable mid-morning: a few items done, a carried timesheet, a partly done Top 5.
+    /// A believable mid-morning: a few items done, a carried timesheet, a partly done list of weekly priorities.
     private static func demoState(today: Date = Date()) -> SavedState {
         let calendar = Calendar.current
         var lastFriday = calendar.startOfDay(for: today)
@@ -176,14 +192,13 @@ final class RoutineStore: ObservableObject {
 
         return SavedState(
             day: DayKey.key(today),
-            checked: ["Morning|Check email", "Morning|Check team chat", "Morning|Choose this week's Top 5"],
+            checked: ["Morning|Check email", "Morning|Check team chat", "Morning|Set this week's priorities"],
             carried: [CarriedItem(itemID: "Afternoon|Submit timesheet", text: "Submit timesheet",
                                   originDay: DayKey.key(lastFriday))],
             priorities: [
                 Priority(text: "Finish the planning doc draft", done: true),
                 Priority(text: "Review two pull requests", done: false),
                 Priority(text: "Send the project status update", done: false),
-                Priority(text: "Book a room for the team offsite", done: false),
             ])
     }
 
@@ -206,7 +221,7 @@ final class RoutineStore: ObservableObject {
     # Morning @ 8:00
     Check email
     Check team chat
-    Choose this week's Top 5 [Mon]
+    Set this week's priorities [Mon]
     Prep for meetings
 
     # Afternoon @ 12:00
