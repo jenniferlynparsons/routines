@@ -162,7 +162,11 @@ final class RoutineStore: ObservableObject {
 
     private func loadState() {
         guard let data = try? Data(contentsOf: stateURL),
-              let saved = try? JSONDecoder().decode(SavedState.self, from: data) else { return }
+              var saved = try? JSONDecoder().decode(SavedState.self, from: data) else { return }
+        // Drop empty lines left at the end, including the four blanks older versions saved.
+        while let last = saved.priorities.last, last.isBlank {
+            saved.priorities.removeLast()
+        }
         state = saved
     }
 
