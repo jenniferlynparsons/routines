@@ -199,13 +199,15 @@ struct SectionView: View {
     }
 }
 
-// MARK: - Top 5
+// MARK: - Weekly priorities
 
 struct PrioritiesSection: View {
     @EnvironmentObject var store: RoutineStore
+    @AppStorage("maxPriorities") var maxPriorities = 5
 
     var body: some View {
-        let slots = (0..<RoutineStore.priorityCount).map { store.priority($0) }
+        let count = store.prioritySlots
+        let slots = (0..<count).map { store.priority($0) }
         let filled = slots.filter { !$0.isBlank }
         let done = filled.filter(\.done).count
 
@@ -214,7 +216,7 @@ struct PrioritiesSection: View {
                 Image(systemName: "star.fill")
                     .font(.system(size: 9, weight: .bold))
                     .foregroundStyle(Theme.accent)
-                Text("TOP 5 THIS WEEK")
+                Text("PRIORITIES THIS WEEK")
                     .font(.system(size: 11, weight: .semibold))
                     .tracking(0.9)
                     .foregroundStyle(Theme.strong)
@@ -229,8 +231,14 @@ struct PrioritiesSection: View {
             .padding(.vertical, 5)
 
             VStack(spacing: 1) {
-                ForEach(0..<RoutineStore.priorityCount, id: \.self) { index in
+                ForEach(0..<count, id: \.self) { index in
                     PriorityRow(index: index)
+                }
+            }
+
+            if count < maxPriorities {
+                AddPriorityButton {
+                    withAnimation(.snappy(duration: 0.2)) { store.addPriority(limit: maxPriorities) }
                 }
             }
         }
@@ -244,10 +252,13 @@ struct PrioritiesSection: View {
 
 struct PriorityRow: View {
     @EnvironmentObject var store: RoutineStore
+    @StateObject var hover = HoverState()
     let index: Int
 
     var body: some View {
         let priority = store.priority(index)
+        // The only line can't be removed while it's empty: there's nothing to remove.
+        let canRemove = store.prioritySlots > 1 || !priority.isBlank
 
         HStack(spacing: 10) {
             Button {
@@ -276,9 +287,24 @@ struct PriorityRow: View {
                     .font(.system(size: 13.5))
                     .foregroundStyle(Theme.ink)
             }
+
+            Button {
+                withAnimation(.snappy(duration: 0.2)) { store.removePriority(index) }
+            } label: {
+                Image(systemName: "minus.circle")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.faint)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("Remove this priority")
+            .opacity(hover.isOn && canRemove ? 1 : 0)
+            .disabled(!canRemove)
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
+        .contentShape(Rectangle())
+        .onHover { hover.isOn = $0 }
     }
 
     private var textBinding: Binding<String> {
@@ -286,6 +312,28 @@ struct PriorityRow: View {
             get: { store.priority(index).text },
             set: { store.setPriorityText(index, $0) }
         )
+    }
+}
+
+struct AddPriorityButton: View {
+    @StateObject var hover = HoverState()
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: "plus")
+                    .font(.system(size: 10, weight: .semibold))
+                Text("Add priority")
+                    .font(.system(size: 12))
+            }
+            .foregroundStyle(hover.isOn ? Theme.strong : Theme.muted)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hover.isOn = $0 }
     }
 }
 

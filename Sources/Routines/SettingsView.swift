@@ -16,6 +16,7 @@ final class CustomPaletteDraft: ObservableObject {
 struct SettingsView: View {
     @ObservedObject var palettes = PaletteStore.shared
     @StateObject var draft = CustomPaletteDraft()
+    @AppStorage("maxPriorities") var maxPriorities = 5
 
     var body: some View {
         Form {
@@ -53,6 +54,17 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
+            Section {
+                Stepper("Up to \(maxPriorities) \(maxPriorities == 1 ? "priority" : "priorities")",
+                        value: $maxPriorities, in: 1...10)
+            } header: {
+                Text("Weekly priorities")
+            } footer: {
+                Text("The card starts with one line. Click Add priority for more, up to this number.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+
             let warnings = palettes.current.roles.warnings
             if !warnings.isEmpty {
                 Section {
@@ -64,7 +76,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 440, height: 560)
+        .frame(width: 440, height: 640)
         .background(WindowLevel(floating: true))
     }
 
